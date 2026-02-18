@@ -115,14 +115,17 @@ abstract class DesktopDevice extends Device {
     // Ensure that the executable is locatable.
     final BuildInfo buildInfo = debuggingOptions.buildInfo;
     final bool traceStartup = platformArgs['trace-startup'] as bool? ?? false;
-    final String? executable = executablePathForDevice(package, buildInfo);
-    if (executable == null) {
+    final List<String> command = buildLaunchCommand(
+      package,
+      buildInfo,
+      debuggingOptions.dartEntrypointArgs,
+    );
+    if (command.isEmpty) {
       _logger.printError('Unable to find executable to run');
       return LaunchResult.failed();
     }
 
     Process process;
-    final command = <String>[executable, ...debuggingOptions.dartEntrypointArgs];
     try {
       process = await _processManager.start(
         command,
@@ -224,6 +227,18 @@ abstract class DesktopDevice extends Device {
   /// Returns the path to the executable to run for [package] on this device for
   /// the given [BuildInfo.mode].
   String? executablePathForDevice(ApplicationPackage package, BuildInfo buildInfo);
+
+  /// Builds the launch command for [package]. Override to customize (e.g. add
+  /// arguments before dart entrypoint args). Default: [executable, ...args].
+  List<String> buildLaunchCommand(
+    ApplicationPackage package,
+    BuildInfo buildInfo,
+    List<String> dartEntrypointArgs,
+  ) {
+    final String? executable = executablePathForDevice(package, buildInfo);
+    if (executable == null) return [];
+    return [executable, ...dartEntrypointArgs];
+  }
 
   /// Called after a process is attached, allowing any device-specific extra
   /// steps to be run.

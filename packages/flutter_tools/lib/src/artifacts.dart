@@ -35,6 +35,10 @@ enum Artifact {
 
   /// The flutter tester binary.
   flutterTester,
+
+  /// The headless Dart VM embedder - runs without rendering, hot reload works.
+  flutterHeadless,
+
   flutterFramework,
   flutterFrameworkDsym,
   flutterXcframework,
@@ -185,6 +189,8 @@ String? _artifactToFileName(Artifact artifact, Platform hostPlatform, [BuildMode
       return 'gen_snapshot_x64';
     case Artifact.flutterTester:
       return 'flutter_tester$exe';
+    case Artifact.flutterHeadless:
+      return 'flutter_headless$exe';
     case Artifact.flutterFramework:
       return 'Flutter.framework';
     case Artifact.flutterFrameworkDsym:
@@ -572,6 +578,7 @@ class CachedArtifacts implements Artifacts {
       case Artifact.flutterMacOSXcframework:
       case Artifact.flutterPatchedSdkPath:
       case Artifact.flutterTester:
+      case Artifact.flutterHeadless:
       case Artifact.flutterXcframework:
       case Artifact.fontSubset:
       case Artifact.fuchsiaFlutterRunner:
@@ -626,6 +633,7 @@ class CachedArtifacts implements Artifacts {
       case Artifact.flutterMacOSXcframework:
       case Artifact.flutterPatchedSdkPath:
       case Artifact.flutterTester:
+      case Artifact.flutterHeadless:
       case Artifact.flutterXcframework:
       case Artifact.fontSubset:
       case Artifact.fuchsiaFlutterRunner:
@@ -676,6 +684,7 @@ class CachedArtifacts implements Artifacts {
       case Artifact.flutterMacOSXcframework:
       case Artifact.flutterPatchedSdkPath:
       case Artifact.flutterTester:
+      case Artifact.flutterHeadless:
       case Artifact.fontSubset:
       case Artifact.fuchsiaFlutterRunner:
       case Artifact.fuchsiaKernelCompiler:
@@ -729,6 +738,7 @@ class CachedArtifacts implements Artifacts {
       case Artifact.flutterMacOSFrameworkDsym:
       case Artifact.flutterMacOSXcframework:
       case Artifact.flutterTester:
+      case Artifact.flutterHeadless:
       case Artifact.flutterXcframework:
       case Artifact.fontSubset:
       case Artifact.engineDartSdkPath:
@@ -788,6 +798,12 @@ class CachedArtifacts implements Artifacts {
           engineArtifactsPath,
           platformDirName,
           _artifactToFileName(artifact, _platform, mode),
+        );
+      case Artifact.flutterHeadless:
+        throwToolExit(
+          'The headless embedder (flutter_headless) is only available when '
+          'using a local engine build. Build the Flutter engine from source '
+          'and run with --local-engine=host_debug (or host_release).',
         );
       case Artifact.platformKernelDill:
         return _fileSystem.path.join(
@@ -1215,6 +1231,11 @@ class CachedLocalEngineArtifacts implements Artifacts {
         return _genSnapshotPath(artifact);
       case Artifact.flutterTester:
         return _flutterTesterPath(platform!);
+      case Artifact.flutterHeadless:
+        return _fileSystem.path.join(
+          localEngineInfo.hostOutPath,
+          _artifactToFileName(Artifact.flutterHeadless, _platform),
+        );
       case Artifact.isolateSnapshotData:
       case Artifact.vmSnapshotData:
         return _fileSystem.path.join(

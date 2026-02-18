@@ -1,0 +1,19 @@
+# Copyright 2013 The Flutter Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Headless embedder - runs Dart/Flutter apps without rendering.
+# Keeps hot reload and debugging working. All frames are discarded.
+
+assert(is_linux || is_mac || is_win)
+
+executable("flutter_headless") {
+  sources = [ "headless.cc" ]
+
+  deps = [
+    "//flutter/shell/platform/common:common_cpp_switches",
+    "//flutter/shell/platform/embedder:embedder",
+  ]
+
+  public_configs = [ "//flutter:config" ]
+}
