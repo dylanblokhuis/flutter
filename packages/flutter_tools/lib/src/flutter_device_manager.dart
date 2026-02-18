@@ -19,6 +19,7 @@ import 'features.dart';
 import 'ios/devices.dart';
 import 'ios/ios_workflow.dart';
 import 'ios/simulators.dart';
+import 'headless/headless_device.dart';
 import 'linux/linux_device.dart';
 import 'macos/macos_device.dart';
 import 'macos/macos_ipad_device.dart';
@@ -100,6 +101,15 @@ class FlutterDeviceManager extends DeviceManager {
            logger: logger,
            fileSystem: fileSystem,
            operatingSystemUtils: operatingSystemUtils,
+         ),
+         HeadlessDevices(
+           platform: platform,
+           featureFlags: featureFlags,
+           operatingSystemUtils: operatingSystemUtils,
+           fileSystem: fileSystem,
+           processManager: processManager,
+           logger: logger,
+           artifacts: artifacts,
          ),
          WindowsDevices(
            processManager: processManager,

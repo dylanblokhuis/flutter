@@ -7,6 +7,9 @@ import("//flutter/shell/platform/config.gni")
 group("platform") {
   if (is_mac || is_ios) {
     deps = [ "darwin" ]
+    if (is_mac) {
+      deps += [ "//flutter/shell/platform/headless" ]
+    }
   } else if (is_android) {
     deps = [ "android" ]
   } else if (is_linux) {
@@ -14,6 +17,7 @@ group("platform") {
     if (enable_desktop_embeddings) {
       deps += [ "linux" ]
     }
+    deps += [ "//flutter/shell/platform/headless" ]
   } else if (is_win) {
     deps = []
     if (enable_desktop_embeddings) {
